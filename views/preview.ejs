@@ -1,0 +1,325 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Preview - <%= template %></title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/css/bootstrap.min.css" rel="stylesheet">
+    <script src="https://html2canvas.hertzen.com/dist/html2canvas.min.js"></script>
+    <style>
+        body {
+            padding: 20px;
+            background-color: #f8f9fa;
+        }
+        .preview-container {
+            min-height: 500px;
+            overflow: auto;
+            background: white;
+            padding: 20px;
+            border-radius: 8px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.1);
+        }
+        .export-btn-group {
+            margin-top: 20px;
+        }
+        .template-frame {
+            max-width: 600px;
+            margin: 0 auto;
+            transform-origin: top center;
+            transform: scale(0.8);
+        }
+        .download-link {
+            display: none;
+        }
+        .loading-overlay {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0,0,0,0.7);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 1000;
+            color: white;
+            font-size: 1.5rem;
+        }
+        .loading-spinner {
+            width: 50px;
+            height: 50px;
+            border: 5px solid #f3f3f3;
+            border-top: 5px solid #3498db;
+            border-radius: 50%;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <!-- Loading Overlay -->
+    <div class="loading-overlay" id="loadingOverlay">
+        <div class="text-center">
+            <div class="loading-spinner"></div>
+            <p>Generating Image...</p>
+        </div>
+    </div>
+
+    <div class="container">
+        <div class="card">
+            <div class="card-header bg-warning d-flex justify-content-between align-items-center">
+                <h3 class="mb-0">Template Preview: <%= template.charAt(0).toUpperCase() + template.slice(1) %></h3>
+                <div>
+                    <a href="/" class="btn btn-secondary">Back to Home</a>
+                </div>
+            </div>
+            <div class="card-body">
+                <!-- Export Controls -->
+                <div class="row mb-4">
+                    <div class="col-md-12">
+                        <div class="card">
+                            <div class="card-header bg-info text-white">
+                                <h5 class="mb-0">Export Options</h5>
+                            </div>
+                            <div class="card-body">
+                                <div class="row">
+                                    <div class="col-md-8">
+                                        <div class="btn-group export-btn-group">
+                                            <button class="btn btn-success" onclick="exportAsPNG()">
+                                                📸 Export as PNG
+                                            </button>
+                                            <button class="btn btn-primary" onclick="exportAsJPEG()">
+                                                🖼️ Export as JPEG
+                                            </button>
+                                            <button class="btn btn-warning" onclick="copyToClipboard()">
+                                                📋 Copy Image
+                                            </button>
+                                        </div>
+                                    </div>
+                                    <div class="col-md-4">
+                                        <div class="form-group">
+                                            <label for="imageQuality" class="form-label">Image Quality:</label>
+                                            <input type="range" class="form-range" id="imageQuality" min="0.1" max="1" step="0.1" value="1">
+                                            <small class="text-muted" id="qualityValue">100%</small>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                
+                <!-- Template Preview Area -->
+                <div class="preview-container">
+                    <div class="template-frame" id="templateFrame">
+                        <%- templateHtml %>
+                    </div>
+                </div>
+                
+                <!-- Hidden canvas for image generation -->
+                <canvas id="canvas" style="display: none;"></canvas>
+                
+                <!-- Download link -->
+                <a id="downloadLink" class="download-link"></a>
+                
+                <!-- Template Navigation -->
+                <div class="text-center mt-4">
+                    <a href="/" class="btn btn-primary btn-lg mb-3">Select This Template</a>
+                    <div class="mt-3">
+                        <p class="text-muted">Try other templates:</p>
+                        <div class="btn-group">
+                            <a href="/preview?template=cricket" class="btn <%= template === 'cricket' ? 'btn-primary' : 'btn-outline-primary' %>">Cricket</a>
+                            <a href="/preview?template=tennis" class="btn <%= template === 'tennis' ? 'btn-primary' : 'btn-outline-primary' %>">Tennis</a>
+                            <a href="/preview?template=sports" class="btn <%= template === 'sports' ? 'btn-primary' : 'btn-outline-primary' %>">Sports</a>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.1.3/dist/js/bootstrap.bundle.min.js"></script>
+    <script>
+        // Initialize
+        document.addEventListener('DOMContentLoaded', function() {
+            // Update quality display
+            const qualitySlider = document.getElementById('imageQuality');
+            const qualityValue = document.getElementById('qualityValue');
+            
+            qualitySlider.addEventListener('input', function() {
+                const value = Math.round(this.value * 100);
+                qualityValue.textContent = `${value}%`;
+            });
+            
+            // Add ID to template for html2canvas
+            const templateContainer = document.querySelector('.preview-container');
+            if (templateContainer) {
+                const templateDiv = templateContainer.querySelector('.cricket-template, .tennis-template, .sports-template');
+                if (templateDiv) {
+                    templateDiv.id = 'emailTemplate';
+                }
+            }
+        });
+        
+        // Show loading overlay
+        function showLoading() {
+            document.getElementById('loadingOverlay').style.display = 'flex';
+        }
+        
+        // Hide loading overlay
+        function hideLoading() {
+            document.getElementById('loadingOverlay').style.display = 'none';
+        }
+        
+        // Get current quality
+        function getQuality() {
+            return parseFloat(document.getElementById('imageQuality').value);
+        }
+        
+        // Export as PNG
+        function exportAsPNG() {
+            showLoading();
+            
+            const templateElement = document.getElementById('emailTemplate') || document.querySelector('.cricket-template, .tennis-template, .sports-template');
+            
+            html2canvas(templateElement, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: null,
+                logging: false,
+                onclone: function(clonedDoc) {
+                    // Ensure fonts are loaded in clone
+                    const style = clonedDoc.createElement('style');
+                    style.textContent = `
+                        @import url('https://fonts.googleapis.com/css2?family=Arial&display=swap');
+                        body { margin: 0; padding: 0; }
+                    `;
+                    clonedDoc.head.appendChild(style);
+                }
+            }).then(canvas => {
+                const link = document.getElementById('downloadLink');
+                link.href = canvas.toDataURL('image/png');
+                link.download = `email-template-${getTemplateName()}-${new Date().getTime()}.png`;
+                link.click();
+                hideLoading();
+                
+                showToast('Template exported as PNG successfully!', 'success');
+            }).catch(error => {
+                hideLoading();
+                console.error('Error generating PNG:', error);
+                showToast('Error generating PNG image', 'error');
+            });
+        }
+        
+        // Export as JPEG
+        function exportAsJPEG() {
+            showLoading();
+            
+            const templateElement = document.getElementById('emailTemplate') || document.querySelector('.cricket-template, .tennis-template, .sports-template');
+            
+            html2canvas(templateElement, {
+                scale: 2,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false
+            }).then(canvas => {
+                const quality = getQuality();
+                const link = document.getElementById('downloadLink');
+                link.href = canvas.toDataURL('image/jpeg', quality);
+                link.download = `email-template-${getTemplateName()}-${new Date().getTime()}.jpg`;
+                link.click();
+                hideLoading();
+                
+                showToast('Template exported as JPEG successfully!', 'success');
+            }).catch(error => {
+                hideLoading();
+                console.error('Error generating JPEG:', error);
+                showToast('Error generating JPEG image', 'error');
+            });
+        }
+        
+        // Copy image to clipboard
+        function copyToClipboard() {
+            showLoading();
+            
+            const templateElement = document.getElementById('emailTemplate') || document.querySelector('.cricket-template, .tennis-template, .sports-template');
+            
+            html2canvas(templateElement, {
+                scale: 1,
+                useCORS: true,
+                allowTaint: true,
+                backgroundColor: '#ffffff',
+                logging: false
+            }).then(canvas => {
+                canvas.toBlob(blob => {
+                    const item = new ClipboardItem({ "image/png": blob });
+                    navigator.clipboard.write([item]).then(() => {
+                        hideLoading();
+                        showToast('Image copied to clipboard!', 'success');
+                    }).catch(err => {
+                        hideLoading();
+                        console.error('Error copying to clipboard:', err);
+                        showToast('Error copying to clipboard', 'error');
+                    });
+                });
+            }).catch(error => {
+                hideLoading();
+                console.error('Error generating image for clipboard:', error);
+                showToast('Error generating image', 'error');
+            });
+        }
+        
+        // Get template name
+        function getTemplateName() {
+            const urlParams = new URLSearchParams(window.location.search);
+            return urlParams.get('template') || 'template';
+        }
+        
+        // Show toast notification
+        function showToast(message, type = 'info') {
+            // Remove existing toasts
+            const existingToasts = document.querySelectorAll('.custom-toast');
+            existingToasts.forEach(toast => toast.remove());
+            
+            // Create toast
+            const toast = document.createElement('div');
+            toast.className = `custom-toast alert alert-${type === 'success' ? 'success' : 'danger'} alert-dismissible fade show`;
+            toast.style.cssText = `
+                position: fixed;
+                top: 20px;
+                right: 20px;
+                z-index: 9999;
+                min-width: 250px;
+                box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            `;
+            toast.innerHTML = `
+                ${message}
+                <button type="button" class="btn-close" data-bs-dismiss="alert"></button>
+            `;
+            
+            document.body.appendChild(toast);
+            
+            // Auto remove after 3 seconds
+            setTimeout(() => {
+                toast.remove();
+            }, 3000);
+        }
+        
+        // Alternative download method for larger images
+        function downloadImage(dataUrl, filename) {
+            const link = document.createElement('a');
+            link.href = dataUrl;
+            link.download = filename;
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+    </script>
+</body>
+</html>

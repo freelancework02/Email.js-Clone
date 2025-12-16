@@ -1,0 +1,75 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .tennis-template {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(to right, #00b09b, #96c93d);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .tennis-header {
+            text-align: center;
+            padding: 30px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 10px;
+            margin-bottom: 25px;
+        }
+        .tennis-content {
+            background: white;
+            color: #2c3e50;
+            padding: 30px;
+            border-radius: 10px;
+            margin: 20px 0;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.1);
+        }
+        .tournament-info {
+            background: #f8f9fa;
+            padding: 20px;
+            border-left: 4px solid #00b09b;
+            margin: 20px 0;
+        }
+        .tennis-footer {
+            text-align: center;
+            padding: 20px;
+            margin-top: 20px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+        }
+    </style>
+</head>
+<body>
+    <div class="tennis-template">
+        <div class="tennis-header">
+            <h1>🎾 Tennis Club Newsletter</h1>
+            <h2><%= subject || 'Monthly Tennis Update' %></h2>
+            <p>Serving up the latest tennis news</p>
+        </div>
+        
+        <div class="tennis-content">
+            <h3>Hello Tennis Fan,</h3>
+            <p><%= message || 'Upcoming matches and tournament schedules...' %></p>
+            
+            <div class="tournament-info">
+                <h4>🏆 Upcoming Tournament</h4>
+                <p>Grand Slam Season is approaching! Get ready for exciting matches.</p>
+                <ul>
+                    <li>Australian Open: January</li>
+                    <li>French Open: May</li>
+                    <li>Wimbledon: July</li>
+                    <li>US Open: August</li>
+                </ul>
+            </div>
+            
+            <p>Keep practicing and see you on the court!</p>
+        </div>
+        
+        <div class="tennis-footer">
+            <p>Best regards,<br><%= senderName || 'Tennis Club Management' %></p>
+            <p>Love means nothing in tennis, but everything in life!</p>
+        </div>
+    </div>
+</body>
+</html>

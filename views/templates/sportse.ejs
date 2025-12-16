@@ -1,0 +1,111 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .sports-template {
+            font-family: 'Arial', sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .sports-header {
+            text-align: center;
+            padding: 25px;
+            background: rgba(0,0,0,0.2);
+            border-radius: 10px;
+            margin-bottom: 20px;
+        }
+        .sports-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 15px;
+            margin: 20px 0;
+        }
+        .sport-card {
+            background: rgba(255,255,255,0.9);
+            color: #333;
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+            transition: transform 0.3s;
+        }
+        .sport-card:hover {
+            transform: translateY(-5px);
+        }
+        .sports-content {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 10px;
+            margin: 20px 0;
+        }
+        .sports-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 2px solid rgba(255,255,255,0.3);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="sports-template">
+        <div class="sports-header">
+            <h1>⚽ Sports Digest</h1>
+            <h2><%= subject || 'Weekly Sports Roundup' %></h2>
+            <p>All sports, all the time!</p>
+        </div>
+        
+        <div class="sports-grid">
+            <div class="sport-card">
+                <h3>⚽</h3>
+                <p>Football</p>
+            </div>
+            <div class="sport-card">
+                <h3>🏀</h3>
+                <p>Basketball</p>
+            </div>
+            <div class="sport-card">
+                <h3>🎾</h3>
+                <p>Tennis</p>
+            </div>
+            <div class="sport-card">
+                <h3>🏏</h3>
+                <p>Cricket</p>
+            </div>
+            <div class="sport-card">
+                <h3>🏊</h3>
+                <p>Swimming</p>
+            </div>
+            <div class="sport-card">
+                <h3>🏃</h3>
+                <p>Athletics</p>
+            </div>
+        </div>
+        
+        <div class="sports-content">
+            <h3>Sports Enthusiast,</h3>
+            <p><%= message || 'Weekly sports highlights and upcoming events...' %></p>
+            
+            <div style="background: #f8f9fa; padding: 20px; border-radius: 8px; margin: 20px 0;">
+                <h4>🏆 This Week's Highlights</h4>
+                <ul>
+                    <li>Champions League matches</li>
+                    <li>NBA playoffs update</li>
+                    <li>Grand Slam preparations</li>
+                    <li>Olympic qualifiers</li>
+                </ul>
+            </div>
+            
+            <p>Stay active, stay healthy!</p>
+        </div>
+        
+        <div class="sports-footer">
+            <p>Yours in sports,<br><%= senderName || 'Sports Digest Team' %></p>
+            <p>"Sports do not build character. They reveal it." - Heywood Broun</p>
+        </div>
+    </div>
+</body>
+</html>

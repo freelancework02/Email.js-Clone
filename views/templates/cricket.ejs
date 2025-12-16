@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <style>
+        .cricket-template {
+            font-family: Arial, sans-serif;
+            max-width: 600px;
+            margin: 0 auto;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+        }
+        .cricket-header {
+            text-align: center;
+            padding: 20px;
+            background: rgba(255,255,255,0.1);
+            border-radius: 8px;
+            margin-bottom: 20px;
+        }
+        .cricket-content {
+            background: white;
+            color: #333;
+            padding: 25px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .cricket-stats {
+            display: flex;
+            justify-content: space-around;
+            background: #f8f9fa;
+            padding: 15px;
+            border-radius: 8px;
+            margin: 20px 0;
+        }
+        .stat-item {
+            text-align: center;
+        }
+        .cricket-footer {
+            text-align: center;
+            padding: 20px;
+            border-top: 2px solid rgba(255,255,255,0.2);
+            margin-top: 20px;
+        }
+    </style>
+</head>
+<body>
+    <div class="cricket-template">
+        <div class="cricket-header">
+            <h1>🏏 Cricket Updates</h1>
+            <h2><%= subject || 'Latest Cricket News' %></h2>
+            <p>Your source for the latest in cricket world</p>
+        </div>
+        
+        <div class="cricket-content">
+            <h3>Dear Cricket Enthusiast,</h3>
+            <p><%= message || 'Latest match updates and tournament information...' %></p>
+            
+            <div class="cricket-stats">
+                <div class="stat-item">
+                    <h4>🏆</h4>
+                    <p>Tournaments</p>
+                </div>
+                <div class="stat-item">
+                    <h4>⭐</h4>
+                    <p>Player Stats</p>
+                </div>
+                <div class="stat-item">
+                    <h4>📅</h4>
+                    <p>Match Schedule</p>
+                </div>
+            </div>
+            
+            <p>Stay tuned for more exciting cricket action!</p>
+        </div>
+        
+        <div class="cricket-footer">
+            <p>Sent by: <%= senderName || 'Cricket Association' %></p>
+            <p>© 2024 Cricket Updates. All rights reserved.</p>
+        </div>
+    </div>
+</body>
+</html>
